@@ -8,6 +8,55 @@ namespace Smart_Delivery_Management_System
     
     internal class Program
     {
+        static public StandardShipment ReadStandardShipment()
+        {
+            Console.WriteLine();
+            Console.WriteLine("Enter Standard Shipment data:");
+            Console.WriteLine();
+            string trackingCode, description;
+            decimal weight, deliveryFee;
+            DeliveryAddress deliveryAddress;
+            ReadShipment(out  trackingCode, out description, out weight,out deliveryFee,out deliveryAddress);
+
+            return new StandardShipment(trackingCode, description, weight, deliveryFee, deliveryAddress);
+        }
+
+        static public ExpressShipment ReadExpressShipment() 
+        {
+
+            Console.WriteLine();
+            Console.WriteLine("Enter Express Shipment data:");
+            Console.WriteLine();
+
+            string trackingCode, description;
+            decimal weight, deliveryFee;
+            DeliveryAddress deliveryAddress;
+            ReadShipment(out trackingCode, out description, out weight, out deliveryFee, out deliveryAddress);
+            decimal extraFee = InputValidator.GetNonNegativeDecimal("Enter Extra Fee (EGP): ");
+
+
+            return new ExpressShipment(trackingCode, description, weight, deliveryFee, deliveryAddress,extraFee);
+        }
+
+        static public InternationalShipment ReadInternationalShipment() 
+        {
+            Console.WriteLine();
+            Console.WriteLine("Enter International Shipment data:");
+            Console.WriteLine();
+
+            string trackingCode, description;
+            decimal weight, deliveryFee;
+            DeliveryAddress deliveryAddress;
+            ReadShipment(out trackingCode, out description, out weight, out deliveryFee, out deliveryAddress);
+
+
+            string destinationCountry = InputValidator.GetNonWhiteSpaceString("Enter Destination Country: ");
+
+            decimal customsFee = InputValidator.GetPositiveDecimal("Enter Customs Fee (EGP): ");
+
+            return new InternationalShipment(trackingCode, description, weight, deliveryFee, deliveryAddress, customsFee, destinationCountry);
+        }
+
         static public void ReadShipment(out String trackingCode,out string description,out decimal weight,out decimal deliveryFee,out DeliveryAddress deliveryAddress)
         {
 
@@ -27,17 +76,18 @@ namespace Smart_Delivery_Management_System
         static void Main(string[] args)
         {
            
-            Console.Clear();
             
             /// 1. Create a DeliveryCenter. 
-            DeliveryCenter deliveryCenter = new DeliveryCenter();
+            DeliveryCenter deliveryCenter ;
             ///  2. Read the center name from the user.
-            
+            string centerName;
             do
             {
                 Console.Write("Enter Delivery Center Name: ");
-                deliveryCenter.CenterName = Console.ReadLine()!;
-            } while (string.IsNullOrWhiteSpace(deliveryCenter.CenterName));
+                centerName = Console.ReadLine()!;
+            } while (string.IsNullOrWhiteSpace(centerName));
+
+            deliveryCenter = new DeliveryCenter(centerName);
             Console.WriteLine();
             Console.WriteLine("============================================");
             Console.WriteLine($"Delivery Center : {deliveryCenter.CenterName}");
@@ -47,55 +97,24 @@ namespace Smart_Delivery_Management_System
 
             #region Create Standerd Shipment
 
-            Console.WriteLine();
-            Console.WriteLine("Enter Standard Shipment data:");
-            Console.WriteLine();
-                        
-            string trackingCode, description;
-            decimal weight,deliveryFee;
-
             
-            DeliveryAddress deliveryAddress ;
-            ReadShipment(out trackingCode, out description, out weight, out deliveryFee, out deliveryAddress);
-            ///  3. Create one StandardShipment. 
-            StandardShipment standardShipment = new StandardShipment(trackingCode, description, weight, deliveryFee, deliveryAddress);
+            StandardShipment standardShipment = ReadStandardShipment();
 
 
             #endregion
 
             #region Create Express Shipment
 
-            Console.WriteLine();
-            Console.WriteLine("Enter Express Shipment data:");
-            Console.WriteLine();
+            ExpressShipment expressShipment = ReadExpressShipment(); 
 
-            ReadShipment(out trackingCode, out description, out weight, out deliveryFee, out deliveryAddress);
             
-            decimal extraFee = InputValidator.GetNonNegativeDecimal("Enter Extra Fee (EGP): ");
-            
-
-            ///  4.Create one ExpressShipment. 
-            ExpressShipment expressShipment = new ExpressShipment(trackingCode, description, weight, deliveryFee, deliveryAddress, extraFee);
-
 
             #endregion
 
 
             #region Create International Shipment
-
-            ///5.Create one InternationalShipment. 
-            Console.WriteLine();
-            Console.WriteLine("Enter International Shipment data:");
-            Console.WriteLine();
-
-            ReadShipment(out trackingCode, out description, out weight, out deliveryFee, out deliveryAddress);
-
-            string destinationCountry = InputValidator.GetNonWhiteSpaceString("Enter Destination Country: ");
+            InternationalShipment internationalShipment = ReadInternationalShipment();
             
-            decimal customsFee = InputValidator.GetPositiveDecimal("Enter Customs Fee (EGP): ");
-
-            ///  5. Create one InternationalShipment. 
-            InternationalShipment internationalShipment = new InternationalShipment(trackingCode, description, weight, deliveryFee, deliveryAddress, customsFee, destinationCountry);
 
             #endregion
 
@@ -135,11 +154,11 @@ namespace Smart_Delivery_Management_System
 
 
             ///9. Search for a shipment using the existing tracking code indexer.
-            string searchTrakingCode = InputValidator.GetNonWhiteSpaceString("Enter Tracking Code to Remove: ");
+            string searchTrakingCode = InputValidator.GetNonWhiteSpaceString("Enter Tracking Code to Search: ");
 
 
             Shipment shipment = deliveryCenter[searchTrakingCode];
-            if (shipment == null || shipment.TrackingCode == searchTrakingCode)
+            if (shipment == null || shipment.TrackingCode != searchTrakingCode)
             {
                 Console.WriteLine("shipment Not found");
             }else

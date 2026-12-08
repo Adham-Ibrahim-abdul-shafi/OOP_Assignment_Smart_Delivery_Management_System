@@ -10,8 +10,9 @@ namespace Smart_Delivery_Management_System.Delivery
 
         public string CenterName { get; set; } = "Unknown";
 
-        public DeliveryCenter()
+        public DeliveryCenter(string centerName)
         {
+            CenterName = centerName;
             _shipments = new Shipment[size];
         }
 
@@ -49,7 +50,7 @@ namespace Smart_Delivery_Management_System.Delivery
             get
             {
 
-                for (int i = 0; i < _shipments.Length; i++)
+                for (int i = 0; i < _firstIendxAvailable; i++)
                 {
                     if (trcaCode == _shipments[i].TrackingCode)
                     {
@@ -78,14 +79,15 @@ namespace Smart_Delivery_Management_System.Delivery
                 {
                     for (int j = i+1; j < _firstIendxAvailable; j++)
                     {
-                        _shipments[i] = _shipments[j];
+                        _shipments[j-1] = _shipments[j];
                     }
-                    -- _firstIendxAvailable;
+                    _shipments[-- _firstIendxAvailable ] =null;
                     return true;
                 }
             }
             return false;
         }
+
         public void PrintAllShipments()
         {
             Console.WriteLine();
